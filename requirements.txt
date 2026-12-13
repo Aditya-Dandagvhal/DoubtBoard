@@ -5,3 +5,4 @@ python-pptx
 qrcode[pil]
 sentence-transformers
 pypdf
+gunicorn
