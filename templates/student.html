@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>Ask anything about {{s.topic}}</h1><p>Your name is never asked. You can send 3 doubts.</p>
+<textarea id="t" rows="3" maxlength="300" aria-label="Your doubt" placeholder="Type in English or Hinglish"></textarea>
+<button onclick="send()">Send doubt</button><a class="btn" href="/notes/{{sid}}">Class notes</a><p id="msg" role="status"></p>
+<div id="list"></div>{% include "_js.html" %}
+<script>
+async function send(){const t=document.getElementById('t'),m=document.getElementById('msg');m.textContent='Sending…';const j=await post('ask',{text:t.value});m.textContent=j.msg;t.value=''}
+const card=d=>`<div class="note"><h3>${esc(d.text)}</h3><button onclick="post('${d.id}/vote')">${d.voted?'Added':'Me too'} (${d.votes})</button>${answer(d,false)}${d.answer?`<p>Is it clear now?</p><button onclick="post('${d.id}/got')">Yes</button><button onclick="post('${d.id}/stuck')">Not yet</button>`:''}</div>`;
+async function load(){const j=await(await fetch(`/api/${sid}/state`)).json();data=j.doubts;paint(card,false)}
+load();setInterval(load,4000);
+</script>{% endblock %}

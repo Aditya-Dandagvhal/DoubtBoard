@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Study on your own</h1>
+<div class="panel"><textarea id="q" rows="4" aria-label="Question" placeholder="Explain K-means, or paste a numerical"></textarea>
+<label>Add your notes (PDF, optional)<input type="file" id="f" accept=".pdf"></label><button onclick="go()">Explain</button><p id="msg" role="status"></p></div>
+<div id="out" hidden class="note"><div id="text"></div><canvas id="chart"></canvas><div id="pic"></div><button onclick="print()">Download as PDF</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let chart;
+async function go(){const b=new FormData();b.append('question',$('q').value);if($('f').files[0])b.append('pdf',$('f').files[0]);$('msg').textContent='Thinking…';
+try{const r=await fetch('/api/study',{method:'POST',body:b}),a=await r.json();if(!r.ok){$('msg').textContent=a.msg;return}
+$('msg').textContent='';$('out').hidden=false;
+$('text').innerHTML=`<h2>${esc(a.title)}</h2><p>${esc(a.theory)}</p><ol>${(a.steps||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><p><b>${esc(a.answer)}</b></p><div class="flow">${(a.flow||[]).map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;
+$('pic').innerHTML=a.picture?`<img style="max-width:100%" alt="Related picture" src="${esc(a.picture.src)}"><p><a href="${esc(a.picture.page)}">Picture source: Wikimedia Commons</a></p>`:'';
+if(chart)chart.destroy();chart=null;const c=a.chart;$('chart').hidden=!c;
+if(c&&window.Chart)chart=new Chart($('chart'),{type:c.type==='line'?'line':'bar',data:{labels:c.labels,datasets:[{label:c.label,data:c.values,backgroundColor:'#184241',borderColor:'#184241'}]}})}
+catch(e){$('msg').textContent='Something went wrong. Try again.'}}
+</script>{% endblock %}

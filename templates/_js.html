@@ -1,0 +1,20 @@
+<script>
+const sid="{{sid}}", esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function post(p,b){const r=await fetch(`/api/${sid}/${p}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)alert(j.msg);load();return j}
+function answer(d,boss){const a=d.answer;if(!a)return'';const q=a.quiz,done=q&&q.answer!==undefined;
+return `<p>${esc(a.explanation)}</p><p><b>Example:</b> ${esc(a.example)}</p><p><b>Simply:</b> ${esc(a.analogy)}</p><div class="flow">${(a.steps||[]).map(x=>`<div>${esc(x)}</div>`).join('')}</div>`+(q?`<p><b>Quiz:</b> ${esc(q.question)}</p>`+q.options.map((o,i)=>boss?`<p>${esc(o)}: ${d.picks[i]} ${i==q.answer?'(correct)':''}</p>`:`<button onclick="post('${d.id}/quiz',{pick:${i}})">${esc(o)}${done&&i==q.answer?' (correct)':''}${d.mine===i?' (your pick)':''}</button>`).join(''):'')}
+let last='',all=false,data=[];
+const drafts={};
+function goTo(id){document.getElementById('d'+id).scrollIntoView({behavior:'smooth'})}
+async function sendReply(id){document.activeElement.blur();const j=await post(id+'/reply',{text:drafts[id]||''});if(j.msg)alert(j.msg);if(j.ok){delete drafts[id];load()}}
+function bubbles(list){const colors=['#2F6FB3','#B86B12','#1F8A78','#7C5BB0'],max=list[0]?.votes||1;
+return '<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px">'+list.slice(0,4).map((d,i)=>{const n=100+80*d.votes/max;return `<button onclick="goTo('${d.id}')" style="width:${n}px;height:${n}px;border-radius:50%;background:${colors[i]};color:#fff;padding:10px;font-size:13px;overflow:hidden"><b>${d.votes}</b><br>${esc(d.text.slice(0,35))}</button>`}).join('')+'</div>'}
+function paint(card,boss){if(document.activeElement?.tagName==='TEXTAREA')return;
+const open=data.filter(d=>!d.off&&!d.solved),solved=data.filter(d=>d.solved),off=data.filter(d=>d.off&&!d.solved);
+const full=d=>`<div id="d${d.id}">${card(d)}<div class="panel">${(d.replies||[]).map(r=>`<p><b>Student answer, AI checked:</b> ${esc(r)}</p>`).join('')}${boss?'':`<textarea aria-label="Your answer" placeholder="Know this? Answer it" oninput="drafts['${d.id}']=this.value">${esc(drafts[d.id])}</textarea><button onclick="sendReply('${d.id}')">Send answer</button>`}</div></div>`;
+let h=(boss?bubbles(open):'')+'<h2>Main doubts</h2>'+(open.slice(0,3).map(full).join('')||'<p>No open doubts.</p>');
+if(open.length>3)h+='<h2>Under review</h2>'+open.slice(3).map(full).join('');
+if(boss&&off.length)h+='<h2>Off-topic</h2>'+off.map(full).join('');
+if(solved.length)h+='<h2>Solved</h2>'+solved.map(full).join('');
+if(h!==last)document.getElementById('list').innerHTML=last=h}
+</script>

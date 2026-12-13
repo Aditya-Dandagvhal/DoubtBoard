@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{s.topic}}: class notes</h1><button onclick="print()">Download as PDF</button>
+{% for d in items %}{% set a=d.answer %}<div class="note"><h3>{{d.text}}</h3><p>{{a.explanation}}</p><p><b>Example:</b> {{a.example}}</p><p><b>Simply:</b> {{a.analogy}}</p><div class="flow">{% for x in a.steps %}<div>{{x}}</div>{% endfor %}</div></div>
+{% else %}<p>Nothing here yet. Explanations appear after the teacher shows them.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1>Every doubt gets on the board.</h1><p>Students ask without names. You see what the class is stuck on.</p>
+<form class="panel" method="post" action="/create" enctype="multipart/form-data">
+<label>Today’s topic<input name="topic" placeholder="K-means clustering"></label>
+<label>Or upload your slides (.pptx)<input type="file" name="ppt" accept=".pptx"></label>
+<label><input type="checkbox" name="carry" style="width:auto"> Bring unsolved doubts from my last class</label><br><button>Start session</button></form><p>Studying on your own? <a href="/study">Ask the AI tutor</a></p>{% endblock %}

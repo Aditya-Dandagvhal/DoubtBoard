@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}
+<h1>{{s.topic}}</h1>
+<div class="grid"><div class="panel"><img id="qr" alt="QR code to join"><p id="timer"></p><button onclick="post('open').then(qr)">Open entry for 2 minutes</button></div>
+<div class="panel"><h2 id="count"></h2><p>If this is more than your class strength, the QR has been shared.</p><a class="btn" href="/notes/{{sid}}" target="_blank">Open class notes (PDF)</a></div></div>
+<div id="list"></div>{% include "_js.html" %}
+<script>
+async function qr(){const j=await(await fetch(`/api/${sid}/qr`)).json();const i=document.getElementById('qr');i.hidden=!j.left;i.src='data:image/png;base64,'+j.img;document.getElementById('timer').textContent=j.left?`Entry closes in ${j.left}s. The code changes every 30s.`:'Entry is closed.';document.getElementById('timer').textContent+=' '+j.url}
+const card=d=>`<div class="note"><h3>${esc(d.text)}</h3><p>${d.votes} students${d.slide?`, slide ${d.slide}`:''}. Clear: ${d.got}, still stuck: ${d.stuck}</p>${d.off?`<button onclick="post('${d.id}/allow')">Move to class list</button>`:`<button onclick="this.textContent='Writing…';post('${d.id}/explain')">${d.answer?'Rewrite':'Draft explanation'}</button>${d.answer?`<button onclick="post('${d.id}/show')">${d.shown?'Shown to class':'Show to class'}</button>`:''}<button onclick="post('${d.id}/solve')">${d.solved?'Reopen':'Mark solved'}</button>`}${answer(d,true)}</div>`;
+async function load(){const j=await(await fetch(`/api/${sid}/state`)).json();document.getElementById('count').textContent=j.joined+' joined';data=j.doubts;paint(card,true)}
+load();qr();setInterval(load,4000);setInterval(qr,3000);
+</script>{% endblock %}
