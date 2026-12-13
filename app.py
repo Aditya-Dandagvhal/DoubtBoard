@@ -2,13 +2,15 @@ import base64, hashlib, hmac, io, json, os, secrets, threading, time
 import qrcode
 from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, redirect, render_template, request, session
+from werkzeug.middleware.proxy_fix import ProxyFix
 import ai
 
 load_dotenv()
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(16)
 app.config["MAX_CONTENT_LENGTH"] = 15 * 1024 * 1024
-RELEVANT, SAME, LIMIT = 0.30, 0.65, 3   # tune these using your own test data
+RELEVANT, SAME, LIMIT = 0.55, 0.85, 3   # tune these using your own test data
 lock = threading.RLock()
 DB = json.load(open("data.json")) if os.path.exists("data.json") else {}
 

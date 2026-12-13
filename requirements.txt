@@ -3,6 +3,5 @@ requests
 python-dotenv
 python-pptx
 qrcode[pil]
-sentence-transformers
 pypdf
 gunicorn
